@@ -1,0 +1,44 @@
+name: Sync portfolio files from preview
+
+on:
+  push:
+    paths:
+      - .github/workflows/sync-portfolio-files.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-files:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download site files and design previews
+        run: |
+          set -euo pipefail
+          base="https://jack-sedah-portfolio-noj8pb-preview.freebuff.site"
+          mkdir -p files/assets designs
+          curl -fsSL "$base/index.html" -o files/index.html
+          for asset in styles.css site.js favicon.svg jack-sedah.webp; do
+            curl -fsSL "$base/assets/$asset" -o "files/assets/$asset"
+          done
+          for name in desktop-hero.jpg focus-areas.jpg work-initiatives.jpg experience.jpg recognition.jpg education.jpg about.jpg contact.jpg desktop-full.jpg mobile-hero.jpg mobile-menu.jpg mobile-focus.jpg mobile-full.jpg; do
+            curl -fsSL "$base/designs/$name" -o "designs/$name"
+          done
+          ls -lh files files/assets designs
+
+      - name: Commit site files and design previews
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add files designs
+          if git diff --cached --quiet; then
+            echo "Files already match the preview."
+            exit 0
+          fi
+          git commit -m "Add portfolio site and design previews"
+          git push

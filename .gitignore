@@ -1,0 +1,10 @@
+# Local deployment metadata
+.sites-site-id
+files/.freebuff-project-files.json
+
+# Temporary staging and QA captures (curated previews live in designs/)
+files/designs/
+qa/
+
+# OS files
+.DS_Store
